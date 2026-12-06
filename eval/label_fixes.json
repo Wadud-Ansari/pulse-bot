@@ -1,0 +1,32 @@
+{
+  "_why": "Corrections found by eval/label_audit.py. Original labels are kept; metrics are reported on both.",
+  "c009": {
+    "expected_lead_fields": {
+      "name": null,
+      "phone": null,
+      "preferred_branch": null
+    },
+    "why": "7781920334 is an order id: it starts with 77, and business_profile.json says Nepali mobiles start 97/98. Labelling it as the lead phone rewards extracting a wrong number."
+  },
+  "c030": {
+    "kb_answerable": false,
+    "reference_answer": null,
+    "kb_doc_ids": [],
+    "why": "Days left on membership PF-20481 is account data. No KB doc has it; the reference answer (42 days) is invented."
+  },
+  "c041": {
+    "reference_answer": "Monthly: Basic NPR 3,500, Plus NPR 5,200, Premium NPR 8,500. Registration fee NPR 1,000 one time, waived on 12-month plans.",
+    "why": "Reference said Plus NPR 4,500; 04-membership-pricing.md and 05-mulya-suchi-ne.md both say 5,200."
+  },
+  "c059": {
+    "reference_answer": "Dashain ko pahilo din (first day) sabai branch banda huncha. Ghatasthapana ek samanya din ho, ra Laxmi Puja ra Nepali New Year ma pani banda huncha.",
+    "why": "Reference said all five days are closed; 03-opening-hours.md says only the first day (Ghatasthapana is a normal day)."
+  },
+  "c016": {
+    "kb_doc_ids": [
+      "24-referral-corporate.md",
+      "04-membership-pricing.md"
+    ],
+    "why": "Reference quotes the NPR 1,000 registration fee, which is only in 04-membership-pricing.md; the label cites only doc 24."
+  }
+}
