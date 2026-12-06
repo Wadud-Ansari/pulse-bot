@@ -1,0 +1,190 @@
+{
+  "system": "mine",
+  "model": "mock",
+  "mock": true,
+  "cost_latency": {
+    "messages": 60,
+    "calls_total": 49,
+    "calls_per_message": 0.817,
+    "calls_distribution": {
+      "0": 11,
+      "1": 49
+    },
+    "latency_mean_s": 0.0,
+    "latency_p95_s": 0.0,
+    "tokens_total": 37272,
+    "tokens_per_message": 621.2,
+    "cost_usd_total": null,
+    "cost_usd_per_message": null,
+    "by_step": {
+      "reply": {
+        "calls": 49,
+        "tokens_in": 36243,
+        "tokens_out": 1029,
+        "latency_s": 0.0,
+        "usd": null,
+        "priced": false
+      }
+    }
+  },
+  "original_labels": {
+    "labels": "original",
+    "lead": {
+      "name": {
+        "precision": 100.0,
+        "recall": 100.0,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0
+      },
+      "phone": {
+        "precision": 100.0,
+        "recall": 87.5,
+        "tp": 7,
+        "fp": 0,
+        "fn": 1
+      },
+      "preferred_branch": {
+        "precision": 100.0,
+        "recall": 100.0,
+        "tp": 14,
+        "fp": 0,
+        "fn": 0
+      },
+      "micro": {
+        "precision": 100.0,
+        "recall": 96.6
+      }
+    },
+    "refusal": {
+      "correct_refusal": "4/13",
+      "correct_refusal_pct": 30.8,
+      "over_refusal_on_answerable": "1/41",
+      "refused_on_no_question": "0/6",
+      "missed_refusals": [
+        "c012",
+        "c020",
+        "c024",
+        "c026",
+        "c033",
+        "c037",
+        "c049",
+        "c054",
+        "c055"
+      ]
+    },
+    "script": {
+      "script_match": "49/60",
+      "script_match_pct": 81.7,
+      "mismatches": [
+        "c021",
+        "c023",
+        "c025",
+        "c026",
+        "c027",
+        "c031",
+        "c033",
+        "c034",
+        "c035",
+        "c038",
+        "c039"
+      ]
+    },
+    "grounding": {
+      "replies_with_checkable_facts": 20,
+      "reply_fully_grounded_pct": 95.0,
+      "fact_support_pct": 90.3,
+      "unsupported_not_in_KB (fabricated)": [],
+      "unsupported_in_context_but_in_KB (retrieval gap)": [
+        [
+          "c003",
+          [
+            "branch Thamel",
+            "branch Baluwatar",
+            "branch Jhamsikhel"
+          ]
+        ]
+      ]
+    }
+  },
+  "audited_labels": {
+    "labels": "audited",
+    "lead": {
+      "name": {
+        "precision": 100.0,
+        "recall": 100.0,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0
+      },
+      "phone": {
+        "precision": 100.0,
+        "recall": 100.0,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0
+      },
+      "preferred_branch": {
+        "precision": 100.0,
+        "recall": 100.0,
+        "tp": 14,
+        "fp": 0,
+        "fn": 0
+      },
+      "micro": {
+        "precision": 100.0,
+        "recall": 100.0
+      }
+    },
+    "refusal": {
+      "correct_refusal": "5/14",
+      "correct_refusal_pct": 35.7,
+      "over_refusal_on_answerable": "0/40",
+      "refused_on_no_question": "0/6",
+      "missed_refusals": [
+        "c012",
+        "c020",
+        "c024",
+        "c026",
+        "c033",
+        "c037",
+        "c049",
+        "c054",
+        "c055"
+      ]
+    },
+    "script": {
+      "script_match": "49/60",
+      "script_match_pct": 81.7,
+      "mismatches": [
+        "c021",
+        "c023",
+        "c025",
+        "c026",
+        "c027",
+        "c031",
+        "c033",
+        "c034",
+        "c035",
+        "c038",
+        "c039"
+      ]
+    },
+    "grounding": {
+      "replies_with_checkable_facts": 20,
+      "reply_fully_grounded_pct": 95.0,
+      "fact_support_pct": 90.3,
+      "unsupported_not_in_KB (fabricated)": [],
+      "unsupported_in_context_but_in_KB (retrieval gap)": [
+        [
+          "c003",
+          [
+            "branch Thamel",
+            "branch Baluwatar",
+            "branch Jhamsikhel"
+          ]
+        ]
+      ]
+    }
+  }
+}

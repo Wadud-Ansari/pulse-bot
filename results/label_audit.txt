@@ -1,0 +1,17 @@
+# python -m eval.label_audit
+c002 | I want to join the Jhamsikhel branch on Premium. What will i
+   - REVIEW: only supported as a sum of two numbers in the cited docs: ['number 9000']
+c009 | Order id 7781920334 - I paid yesterday but my membership sti
+   - label phone 7781920334 is not a valid Nepali mobile/landline
+c016 | Hi, I'm Dipesh Shrestha. I'm looking at a corporate plan for
+   - reference not supported by cited docs: ['number 1000']
+c028 | म झम्सिखेल शाखामा प्रिमियम लिन चाहन्छु, महिनाको कति पर्छ?
+   - REVIEW: only supported as a sum of two numbers in the cited docs: ['number 9000']
+c030 | मेरो सदस्यता नम्बर PF-20481 हो, कति दिन बाँकी छ?
+   - kb_answerable=true but cites no KB doc
+c041 | membership kati parcha monthly?
+   - REVIEW: only supported as a sum of two numbers in the cited docs: ['number 4500']
+c059 | Dashain ma gym khulcha? पहिलो दिन बन्द हुन्छ भनेको सुनेको थि
+   - reference not supported by cited docs: ['number-word paanch'] (not in ANY doc: ['number-word paanch'])
+
+7 items with problems

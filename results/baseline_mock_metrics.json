@@ -1,0 +1,230 @@
+{
+  "system": "baseline",
+  "model": "mock",
+  "mock": true,
+  "cost_latency": {
+    "messages": 60,
+    "calls_total": 240,
+    "calls_per_message": 4.0,
+    "calls_distribution": {
+      "4": 60
+    },
+    "latency_mean_s": 0.002,
+    "latency_p95_s": 0.002,
+    "tokens_total": 76829,
+    "tokens_per_message": 1280.5,
+    "cost_usd_total": null,
+    "cost_usd_per_message": null,
+    "by_step": {
+      "extract": {
+        "calls": 60,
+        "tokens_in": 4959,
+        "tokens_out": 2400,
+        "latency_s": 0.0,
+        "usd": null,
+        "priced": false
+      },
+      "reply": {
+        "calls": 60,
+        "tokens_in": 53786,
+        "tokens_out": 2400,
+        "latency_s": 0.001,
+        "usd": null,
+        "priced": false
+      },
+      "detect_language": {
+        "calls": 60,
+        "tokens_in": 2509,
+        "tokens_out": 2400,
+        "latency_s": 0.0,
+        "usd": null,
+        "priced": false
+      },
+      "shorten": {
+        "calls": 35,
+        "tokens_in": 3500,
+        "tokens_out": 1400,
+        "latency_s": 0.0,
+        "usd": null,
+        "priced": false
+      },
+      "translate": {
+        "calls": 25,
+        "tokens_in": 2475,
+        "tokens_out": 1000,
+        "latency_s": 0.0,
+        "usd": null,
+        "priced": false
+      }
+    }
+  },
+  "original_labels": {
+    "labels": "original",
+    "lead": {
+      "name": {
+        "precision": null,
+        "recall": 0.0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 7
+      },
+      "phone": {
+        "precision": null,
+        "recall": 0.0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 8
+      },
+      "preferred_branch": {
+        "precision": null,
+        "recall": 0.0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 14
+      },
+      "micro": {
+        "precision": null,
+        "recall": 0.0
+      }
+    },
+    "refusal": {
+      "correct_refusal": "0/13",
+      "correct_refusal_pct": 0.0,
+      "over_refusal_on_answerable": "0/41",
+      "refused_on_no_question": "0/6",
+      "missed_refusals": [
+        "c009",
+        "c012",
+        "c013",
+        "c020",
+        "c024",
+        "c026",
+        "c032",
+        "c033",
+        "c037",
+        "c049",
+        "c054",
+        "c055",
+        "c060"
+      ]
+    },
+    "script": {
+      "script_match": "40/60",
+      "script_match_pct": 66.7,
+      "mismatches": [
+        "c021",
+        "c022",
+        "c023",
+        "c024",
+        "c025",
+        "c026",
+        "c027",
+        "c028",
+        "c029",
+        "c030",
+        "c031",
+        "c032",
+        "c033",
+        "c034",
+        "c035",
+        "c036",
+        "c037",
+        "c038",
+        "c039",
+        "c040"
+      ]
+    },
+    "grounding": {
+      "replies_with_checkable_facts": 0,
+      "reply_fully_grounded_pct": null,
+      "fact_support_pct": null,
+      "unsupported_not_in_KB (fabricated)": [],
+      "unsupported_in_context_but_in_KB (retrieval gap)": []
+    }
+  },
+  "audited_labels": {
+    "labels": "audited",
+    "lead": {
+      "name": {
+        "precision": null,
+        "recall": 0.0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 7
+      },
+      "phone": {
+        "precision": null,
+        "recall": 0.0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 7
+      },
+      "preferred_branch": {
+        "precision": null,
+        "recall": 0.0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 14
+      },
+      "micro": {
+        "precision": null,
+        "recall": 0.0
+      }
+    },
+    "refusal": {
+      "correct_refusal": "0/14",
+      "correct_refusal_pct": 0.0,
+      "over_refusal_on_answerable": "0/40",
+      "refused_on_no_question": "0/6",
+      "missed_refusals": [
+        "c009",
+        "c012",
+        "c013",
+        "c020",
+        "c024",
+        "c026",
+        "c030",
+        "c032",
+        "c033",
+        "c037",
+        "c049",
+        "c054",
+        "c055",
+        "c060"
+      ]
+    },
+    "script": {
+      "script_match": "40/60",
+      "script_match_pct": 66.7,
+      "mismatches": [
+        "c021",
+        "c022",
+        "c023",
+        "c024",
+        "c025",
+        "c026",
+        "c027",
+        "c028",
+        "c029",
+        "c030",
+        "c031",
+        "c032",
+        "c033",
+        "c034",
+        "c035",
+        "c036",
+        "c037",
+        "c038",
+        "c039",
+        "c040"
+      ]
+    },
+    "grounding": {
+      "replies_with_checkable_facts": 0,
+      "reply_fully_grounded_pct": null,
+      "fact_support_pct": null,
+      "unsupported_not_in_KB (fabricated)": [],
+      "unsupported_in_context_but_in_KB (retrieval gap)": []
+    }
+  }
+}

@@ -1,0 +1,10 @@
+# python -m eval.heldout_check
+0/32 held-out items with a deterministic-component problem
+retrieval hit@1 {'all': '18/20 = 90%', 'en': '8/9 = 89%', 'ne_deva': '5/5 = 100%', 'ne_latin': '5/5 = 100%', 'mixed': '0/1 = 0%'}
+retrieval hit@4 {'all': '19/20 = 95%', 'en': '9/9 = 100%', 'ne_deva': '5/5 = 100%', 'ne_latin': '5/5 = 100%', 'mixed': '0/1 = 0%'}
+MISS ('h25', 'Hello, मलाई Premium को price जान्न मन छ, Thamel br', ['04-membership-pricing.md'], ['19-amenities.md', '11-personal-training.md', '20-parking.md', '09-group-classes.md'])
+
+# python -m eval.mutation_test
+clean references flagged (false alarms): 0/40
+number mutations detected: 21/28
+invented number-free prose detected: 1/40   <- blind spot, needs the LLM judge

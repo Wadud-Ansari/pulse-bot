@@ -1,0 +1,12 @@
+# python -m eval.retrieval_eval   (in-sample: conversations.jsonl)
+hit@1 {'all': '30/40 = 75%', 'en': '12/15 = 80%', 'ne_deva': '9/12 = 75%', 'ne_latin': '6/10 = 60%', 'mixed': '3/3 = 100%'}
+hit@2 {'all': '36/40 = 90%', 'en': '14/15 = 93%', 'ne_deva': '11/12 = 92%', 'ne_latin': '8/10 = 80%', 'mixed': '3/3 = 100%'}
+hit@4 {'all': '40/40 = 100%', 'en': '15/15 = 100%', 'ne_deva': '12/12 = 100%', 'ne_latin': '10/10 = 100%', 'mixed': '3/3 = 100%'}
+baseline keyword retrieval hit@5 {'all': '30/40 = 75%', 'en': '15/15 = 100%', 'ne_deva': '6/12 = 50%', 'ne_latin': '8/10 = 80%', 'mixed': '1/3 = 33%'}
+
+# python -m eval.retrieval_eval eval/heldout.jsonl
+hit@1 {'all': '18/20 = 90%', 'en': '8/9 = 89%', 'ne_deva': '5/5 = 100%', 'ne_latin': '5/5 = 100%', 'mixed': '0/1 = 0%'}
+hit@2 {'all': '19/20 = 95%', 'en': '9/9 = 100%', 'ne_deva': '5/5 = 100%', 'ne_latin': '5/5 = 100%', 'mixed': '0/1 = 0%'}
+hit@4 {'all': '19/20 = 95%', 'en': '9/9 = 100%', 'ne_deva': '5/5 = 100%', 'ne_latin': '5/5 = 100%', 'mixed': '0/1 = 0%'}
+MISS ('h25', 'Hello, मलाई Premium को price जान्न मन छ, Thamel br', ['04-membership-pricing.md'], ['19-amenities.md', '11-personal-training.md', '20-parking.md', '09-group-classes.md'])
+baseline keyword retrieval hit@5 {'all': '15/20 = 75%', 'en': '7/9 = 78%', 'ne_deva': '3/5 = 60%', 'ne_latin': '5/5 = 100%', 'mixed': '0/1 = 0%'}
