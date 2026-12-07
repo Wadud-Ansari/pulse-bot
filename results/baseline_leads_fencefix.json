@@ -1,0 +1,60 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "shipped_parse_failures": 59,
+  "metrics": {
+    "original": {
+      "name": {
+        "precision": 100.0,
+        "recall": 100.0,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0
+      },
+      "phone": {
+        "precision": 62.5,
+        "recall": 62.5,
+        "tp": 5,
+        "fp": 3,
+        "fn": 3
+      },
+      "preferred_branch": {
+        "precision": 100.0,
+        "recall": 100.0,
+        "tp": 14,
+        "fp": 0,
+        "fn": 0
+      },
+      "micro": {
+        "precision": 89.7,
+        "recall": 89.7
+      }
+    },
+    "audited": {
+      "name": {
+        "precision": 100.0,
+        "recall": 100.0,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0
+      },
+      "phone": {
+        "precision": 62.5,
+        "recall": 71.4,
+        "tp": 5,
+        "fp": 3,
+        "fn": 2
+      },
+      "preferred_branch": {
+        "precision": 100.0,
+        "recall": 100.0,
+        "tp": 14,
+        "fp": 0,
+        "fn": 0
+      },
+      "micro": {
+        "precision": 89.7,
+        "recall": 92.9
+      }
+    }
+  }
+}

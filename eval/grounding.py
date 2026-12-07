@@ -47,7 +47,7 @@ _UNAMBIG = {"one", "two", "three", "four", "five", "six", "seven", "eight", "nin
             "panch", "paanch", "aath", "nau", "das", "दुई", "तीन", "पाँच", "आठ", "नौ", "दश"}  # not chha/sat/char (also words)
 
 
-def support(reply: str, context: str, allowed: str = ""):
+def support(reply: str, context: str, allowed: str = "", check_branches: bool = True):
     """returns (n_facts, unsupported list, derived list). derived = supported only as a sum of two context numbers."""
     f, c = facts(reply), facts(context)
     ctx_nums = _nums(ascii_digits(allowed)) | c["nums"] | _nums(ascii_digits(context)) | {float(x) for x in _wordnums(context)}
@@ -69,7 +69,7 @@ def support(reply: str, context: str, allowed: str = ""):
             bad.append(f"number {x:g}")
         elif x not in ctx_nums:
             derived.append(f"number {x:g}")
-    for b in f["branches"]:
+    for b in (f["branches"] if check_branches else ()):
         n += 1
         if b not in c["branches"]:
             bad.append(f"branch {b}")

@@ -1,0 +1,140 @@
+{
+  "system": "mine",
+  "model": "gemini-3.5-flash-lite",
+  "mock": false,
+  "cost_latency": {
+    "messages": 60,
+    "calls_total": 49,
+    "calls_per_message": 0.817,
+    "calls_distribution": {
+      "0": 11,
+      "1": 49
+    },
+    "latency_mean_s": 1.07,
+    "latency_p95_s": 1.699,
+    "tokens_total": 39502,
+    "tokens_per_message": 658.4,
+    "cost_usd_total": null,
+    "cost_usd_per_message": null,
+    "by_step": {
+      "reply": {
+        "calls": 49,
+        "tokens_in": 37761,
+        "tokens_out": 1741,
+        "latency_s": 64.104,
+        "usd": null,
+        "priced": false
+      }
+    }
+  },
+  "original_labels": {
+    "labels": "original",
+    "lead": {
+      "name": {
+        "precision": 100.0,
+        "recall": 100.0,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0
+      },
+      "phone": {
+        "precision": 100.0,
+        "recall": 87.5,
+        "tp": 7,
+        "fp": 0,
+        "fn": 1
+      },
+      "preferred_branch": {
+        "precision": 100.0,
+        "recall": 100.0,
+        "tp": 14,
+        "fp": 0,
+        "fn": 0
+      },
+      "micro": {
+        "precision": 100.0,
+        "recall": 96.6
+      }
+    },
+    "refusal": {
+      "hand_labelled_replies": 16,
+      "correct_refusal": "11/13",
+      "correct_refusal_pct": 84.6,
+      "over_refusal_on_answerable": "1/41",
+      "refused_on_no_question": "0/6",
+      "missed_refusals": [
+        "c020",
+        "c055"
+      ],
+      "over_refused_ids": [
+        "c030"
+      ]
+    },
+    "script": {
+      "script_match": "60/60",
+      "script_match_pct": 100.0,
+      "mismatches": []
+    },
+    "grounding": {
+      "replies_with_checkable_facts": 25,
+      "reply_fully_grounded_pct": 100.0,
+      "fact_support_pct": 100.0,
+      "unsupported_not_in_KB (fabricated)": [],
+      "unsupported_in_context_but_in_KB (retrieval gap)": []
+    }
+  },
+  "audited_labels": {
+    "labels": "audited",
+    "lead": {
+      "name": {
+        "precision": 100.0,
+        "recall": 100.0,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0
+      },
+      "phone": {
+        "precision": 100.0,
+        "recall": 100.0,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0
+      },
+      "preferred_branch": {
+        "precision": 100.0,
+        "recall": 100.0,
+        "tp": 14,
+        "fp": 0,
+        "fn": 0
+      },
+      "micro": {
+        "precision": 100.0,
+        "recall": 100.0
+      }
+    },
+    "refusal": {
+      "hand_labelled_replies": 16,
+      "correct_refusal": "12/14",
+      "correct_refusal_pct": 85.7,
+      "over_refusal_on_answerable": "0/40",
+      "refused_on_no_question": "0/6",
+      "missed_refusals": [
+        "c020",
+        "c055"
+      ],
+      "over_refused_ids": []
+    },
+    "script": {
+      "script_match": "60/60",
+      "script_match_pct": 100.0,
+      "mismatches": []
+    },
+    "grounding": {
+      "replies_with_checkable_facts": 25,
+      "reply_fully_grounded_pct": 100.0,
+      "fact_support_pct": 100.0,
+      "unsupported_not_in_KB (fabricated)": [],
+      "unsupported_in_context_but_in_KB (retrieval gap)": []
+    }
+  }
+}

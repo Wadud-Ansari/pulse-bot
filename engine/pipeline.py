@@ -2,7 +2,7 @@
 from __future__ import annotations
 import re, time
 from .leads import WORD2DIGIT, extract_leads
-from .llm import LLM, Recorder
+from .llm import LLM, SLEPT, Recorder
 from .retrieve import Index
 from .templates import ASK, CONTACT, T, lang_key
 from .text import detect_mode
@@ -23,11 +23,12 @@ CAPTURE_INTENT = {"trial", "corporate"}   # where the KB itself says we need nam
 PROMPT = """You are the support assistant for Pulse Fitness Nepal (branches: Thamel, Baluwatar, Jhamsikhel).
 Answer ONLY from the knowledge-base excerpts below.
 Rules:
-1. Use only facts in the excerpts. Never guess prices, times, availability or policies. If an excerpt says a feature does not exist, answer "no".
-2. If the excerpts do not answer the question, output exactly [NOINFO] and nothing else. Never offer discounts or exceptions.
-3. A total may only be built by adding numbers that appear in the excerpts (e.g. plan price + branch surcharge).
-4. Reply language: {lang}
-5. Be concise: aim for under 350 characters, plain text, no greeting.
+1. Use only facts in the excerpts. Copy prices, times and numbers exactly as written: never round, convert, estimate or adjust them. Never guess policies or availability.
+2. If the excerpts say something is not offered or does not exist (for example "we do not run boxing classes"), that IS an answer: say no and give the reason or alternative the excerpts state.
+3. Output exactly [NOINFO] and nothing else only when the excerpts contain nothing that answers the question. Never offer discounts or exceptions.
+4. A total may only be built by adding numbers that appear in the excerpts (e.g. plan price + branch surcharge).
+5. Reply language: {lang}
+6. Be concise: aim for under 350 characters, plain text, no greeting.
 
 Knowledge base excerpts:
 {ctx}
@@ -57,14 +58,14 @@ class Engine:
         return ""
 
     def handle(self, message: str, history: list | None = None) -> dict:
-        t0 = time.perf_counter()
+        t0 = time.perf_counter(); s0 = SLEPT[0]
         rec = Recorder()
         history = history or []
         mode = detect_mode(message)
         lk = lang_key(mode)
         leads = extract_leads(message)
         hits = self.index.search(message, self.top_k)
-        concepts = self.index.concepts_hit(message)
+        concepts = self.index.concepts_hit(re.sub(r"\+?[\d०-९][\d०-९\s\-.]{7,}[\d०-९]", " ", message))   # digits of a phone number are not topics
         route, refused, reply = "llm", False, ""
         used_chunks = []
         qtext = message
@@ -109,5 +110,5 @@ class Engine:
         return {
             "reply": reply, "lead_fields": leads, "detected_mode": mode, "route": route, "refused": refused,
             "retrieved": [{"doc": c.doc, "heading": c.heading, "text": c.text} for c in used_chunks],
-            "steps": [vars(c) for c in rec.calls], "latency_s": time.perf_counter() - t0,
+            "steps": [vars(c) for c in rec.calls], "latency_s": time.perf_counter() - t0 - (SLEPT[0] - s0),
         }

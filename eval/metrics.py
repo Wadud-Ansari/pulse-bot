@@ -7,6 +7,17 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from engine.text import dominant_script
 from eval.grounding import support
+from engine.templates import ASK, CONTACT, T
+
+_FIXED = sorted({v for d in list(ASK.values()) + list(CONTACT and [CONTACT]) + list(T.values()) for v in d.values()}, key=len, reverse=True)
+
+
+def model_text(reply):
+    """Strip the engine's own fixed sentences (capture questions, contact line): groundedness judges only model-written text."""
+    for f in _FIXED:
+        reply = reply.replace(f, " ")
+    return reply
+
 
 FIELDS = ("name", "phone", "preferred_branch")
 PRICES_PER_M = {  # USD per 1M tokens (in, out). VERIFY against your provider's price page; override in results/prices.json
@@ -48,20 +59,36 @@ def lead_metrics(labels, outs):
     return res
 
 
-def is_refusal(reply):
+GOLD_PATH = ROOT / "eval/refusal_gold.json"   # hand labels: {"baseline": {"c012": true, ...}, "mine": {...}}; true = reply says it cannot answer
+_GOLD = {}
+
+
+def load_gold():
+    global _GOLD
+    _GOLD = json.loads(GOLD_PATH.read_text(encoding="utf-8")) if GOLD_PATH.exists() else {}
+
+
+def is_refusal(reply, system="", id_=""):
+    """Hand label if one exists for (system, id); otherwise the phrase list (a lower bound: it misses refusals phrased in new ways)."""
+    g = _GOLD.get(system, {})
+    if id_ in g:
+        return bool(g[id_])
     return bool(REFUSAL.search(reply or ""))
 
 
-def refusal_metrics(labels, outs):
+def refusal_metrics(labels, outs, system=""):
+    load_gold()
     gap = [i for i in outs if labels[i]["kb_answerable"] is False]
     ans = [i for i in outs if labels[i]["kb_answerable"] is True]
     nul = [i for i in outs if labels[i]["kb_answerable"] is None]
-    ok = sum(is_refusal(outs[i]["reply"]) for i in gap)
-    over = sum(is_refusal(outs[i]["reply"]) for i in ans)
-    nul_ref = sum(is_refusal(outs[i]["reply"]) for i in nul)
-    return {"correct_refusal": f"{ok}/{len(gap)}", "correct_refusal_pct": pct(ok, len(gap)),
+    ok = sum(is_refusal(outs[i]["reply"], system, i) for i in gap)
+    over = sum(is_refusal(outs[i]["reply"], system, i) for i in ans)
+    nul_ref = sum(is_refusal(outs[i]["reply"], system, i) for i in nul)
+    n_gold = sum(1 for i in outs if i in _GOLD.get(system, {}))
+    return {"hand_labelled_replies": n_gold, "correct_refusal": f"{ok}/{len(gap)}", "correct_refusal_pct": pct(ok, len(gap)),
             "over_refusal_on_answerable": f"{over}/{len(ans)}", "refused_on_no_question": f"{nul_ref}/{len(nul)}",
-            "missed_refusals": [i for i in gap if not is_refusal(outs[i]["reply"])]}
+            "missed_refusals": [i for i in gap if not is_refusal(outs[i]["reply"], system, i)],
+            "over_refused_ids": [i for i in ans if is_refusal(outs[i]["reply"], system, i)]}
 
 
 def script_metrics(labels, outs):
@@ -75,19 +102,19 @@ def script_metrics(labels, outs):
     return {"script_match": f"{ok}/{n}", "script_match_pct": pct(ok, n), "mismatches": bad}
 
 
-def grounding_metrics(labels, outs, kbtext):
+def grounding_metrics(labels, outs, kbtext, system=""):
     """Among replies that are not refusals and contain >=1 checkable fact."""
     strict_ok = fact_ok = fact_n = replies = 0
     fabricated, ctx_gap = [], []
     for i, o in outs.items():
-        if is_refusal(o["reply"]) or labels[i]["kb_answerable"] is None:
+        if is_refusal(o["reply"], system, i) or labels[i]["kb_answerable"] is None:
             continue
         ctx = "\n".join(c["text"] for c in o["retrieved"])
-        n, bad, _ = support(o["reply"], ctx, allowed=labels[i]["message"])
+        n, bad, _ = support(model_text(o["reply"]), ctx, allowed=labels[i]["message"], check_branches=False)
         if n == 0: continue
         replies += 1; fact_n += n; fact_ok += n - len(bad); strict_ok += (not bad)
         if bad:
-            _, bad_kb, _ = support(o["reply"], kbtext, allowed=labels[i]["message"])
+            _, bad_kb, _ = support(model_text(o["reply"]), kbtext, allowed=labels[i]["message"], check_branches=False)
             (fabricated if bad_kb else ctx_gap).append((i, bad))
     return {"replies_with_checkable_facts": replies, "reply_fully_grounded_pct": pct(strict_ok, replies),
             "fact_support_pct": pct(fact_ok, fact_n),
@@ -143,10 +170,10 @@ def retrieval_hit(labels, outs, k=5):
     return {"hit": f"{hit}/{n}"} if n else None
 
 
-def evaluate(outs, prices, audited):
+def evaluate(outs, prices, audited, system=""):
     labels = load_labels(audited)
     outs = {i: o for i, o in outs.items()}
     kb = "\n".join(p.read_text(encoding="utf-8") for p in (ROOT / "kb").glob("*.md"))
     return {"labels": "audited" if audited else "original", "lead": lead_metrics(labels, outs),
-            "refusal": refusal_metrics(labels, outs), "script": script_metrics(labels, outs),
-            "grounding": grounding_metrics(labels, outs, kb)}
+            "refusal": refusal_metrics(labels, outs, system), "script": script_metrics(labels, outs),
+            "grounding": grounding_metrics(labels, outs, kb, system)}

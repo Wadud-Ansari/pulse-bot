@@ -1,50 +1,52 @@
 # NOTES
 
-**Run:** `pip install -r requirements.txt && python -m eval.run --system both` (needs `OPENAI_API_KEY` or `ANTHROPIC_API_KEY`; add `--mock` for no key; `--model` sets one model for both systems, `--baseline-model gpt-4o` runs the baseline as shipped). Writes `results/comparison.md`.
-Offline checks, no key needed: `python -m eval.label_audit`, `eval.retrieval_eval`, `eval.heldout_check`, `eval.mutation_test`.
+**Run:** `pip install -r requirements.txt && python -m eval.run --system both --model <model>` (set `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` or `GEMINI_API_KEY`; `--mock` needs no key). `python -m eval.recompute` rebuilds every table from the saved outputs with no provider calls; this file is generated from the result files by `python -m eval.fill_notes`.
+Offline checks (no key): `eval.label_audit`, `eval.retrieval_eval [--sufficiency]`, `eval.heldout_check`, `eval.mutation_test`.
 
-> **Read this first.** I had no API key where I built this, so `results/` holds a **mock** run plus every offline measurement. The mock run proves the call count, the per-step token plumbing and the deterministic metrics (leads, routing, script of templated replies). It says **nothing** about generated-reply quality, real latency or cost. Those numbers come from the one command above and are not in this repo yet. I would rather say so than back-fill them.
+**Provenance.** Real run: `gemini-3.5-flash-lite` on the Gemini free tier, same model for both systems, baseline code untouched (`eval/baseline_adapter.py` only records per-step tokens). Files `results/*_mock*` are a no-key dry run and carry no quality information. Free tier means no billed cost: I report tokens per step as the cost proxy (`results/comparison.md`); add prices to `results/prices.json` and run `eval.recompute` for USD. The baseline "as shipped" with `gpt-4o` was not run.
 
-## What I measured (all reproducible, committed in `results/`)
+## Results (corrected labels; original labels are in `results/comparison.md`)
 | | baseline | mine |
 |---|---|---|
-| provider calls / message | 4.0 in mock (5 when the model calls romanized Nepali "nepali": +translate) | **0.82** (49 model calls / 60; 11 messages need none) |
-| retrieval: right doc in top-k | 30/40 (hit@5); Devanagari 6/12, mixed 1/3 | **40/40** (hit@4); Devanagari 12/12, romanized 10/10 |
-| lead precision / recall (audited labels) | needs real run (mock extractor returns nulls) | 100 / 100 (in-sample, see caveat) |
+| provider calls / message (budget 2.0) | 4.3 | **0.817** (distribution {'0': 11, '1': 49}) |
+| tokens / message | 1709.0 | **658.4** (61% fewer) |
+| latency mean / p95 (s), rate-limit waits excluded | 5.119 / 7.729 | **1.07 / 1.699** |
+| lead precision / recall: phone | None / 0.0 | 100.0 / 100.0 |
+| lead precision / recall: micro, all fields | None / 0.0 | 100.0 / 100.0 |
+| correct refusal where the KB cannot answer | 4/14 | 12/14 |
+| over-refusal on answerable questions | 1/40 | 0/40 |
+| reply script matches customer's | 44/60 | 60/60 |
+| replies whose numbers/times are all in context | 93.8% | 100.0% |
 
-Per-step tokens are recorded for both systems by wrapping the provider; the baseline's one-lump sum is split into extract / reply / detect_language / translate / shorten (`eval/baseline_adapter.py`, `baseline.py` untouched).
+Baseline leads, two ways: **as shipped** it scores None / 0.0 (micro) because `json.loads` fails on 59 of 60 replies (the model wraps JSON in a code fence). That is a formatting accident, not a fair quality number, so I re-ran its extraction prompt with the fence stripped: **89.7 / 92.9 (micro; phone 62.5 / 71.4)**. The honest lead gain is on **phone numbers** (the baseline's wrong numbers are the costly error); name and branch held at the same quality with 60 fewer model calls.
+Refusals were labelled by hand on 15 baseline and 16 engine replies (`eval/refusal_gold.json`, reasons in `results/review.txt`); the phrase list is only a fallback because it misfires in Nepali (it flagged a correct "14-year-olds cannot join classes" answer as a refusal). Judgement calls: c020 (abuse; reply only gives contact details) and c055 (50% discount demand; declines in substance).
 
 ## Decisions
-- **One model call, at most.** Everything that can be decided from the text is decided before it: injection and account-specific messages get a fixed reply, "thanks"/details-only turns get an acknowledgement plus *one* missing-field question, the rest get one `temperature=0` call with the top chunks, the last 2 turns, a language instruction and a `[NOINFO]` escape hatch. A `[NOINFO]` output becomes a templated refusal in the right script (cheaper and script-safe).
-- **Lead capture is asked, not interrogated:** at most one missing field per reply, only on trial/corporate intent (where `07-free-trial.md`/`24-referral-corporate.md` say those fields are needed) or when the customer just gave details.
-- **Budget slack:** 0.82 leaves ~1.2 calls/message unspent. If the real run shows script mismatches or over-refusals, a second call (repair) is affordable. I would measure before spending it.
+- **At most one model call.** Injection and account-specific messages, thanks, and details-only messages get fixed replies in the customer's script; one missing lead field is asked at a time, only on trial/corporate intent (where the KB says those fields are needed). Everything else gets one `temperature=0` call with the top chunks, last 2 turns, a language instruction, and a `[NOINFO]` escape that becomes a templated refusal.
+- Budget slack: 0.817 leaves most of the 2.0 unspent; a repair call is affordable but I would only add it after measuring a need.
 
-## What I deliberately did not use a model for
+## What I did not use a model for (and the evidence)
 | step | baseline | replacement | evidence |
 |---|---|---|---|
-| language detection | 1 call/msg (returns "nepali", not a script) | Unicode ratio + romanized-Nepali word list | mode matches 60/60 in-sample, 32/32 held-out |
-| phone | model at T=0.7 | regex: Devanagari digits, separators, emoji, spelled-out digits in 3 scripts, 97/98 or 01 rules, business numbers excluded | 100% precision; the one "miss" is a label error (below) |
-| branch / name | model | alias lexicon + fuzzy match; cue-phrase patterns in 3 modes; two branches named ⇒ null | 100/100 in-sample; 32/32 held-out after 3 fixes |
-| retrieval | keyword overlap | heading chunks + BM25 + a cross-script concept layer (no embeddings) | table above; no indexing cost, nothing to re-run; rebuilt in ms at start-up |
-| shorten / translate | 1-2 calls | folded into the single prompt | calls/message |
+| language/script | 1 call/msg | Unicode ratio + romanized-word list | 60/60 in-sample, 32/32 held-out |
+| phone | model, T=0.7 | regex (Devanagari digits, separators, emoji, spelled digits, 97/98/01 rules, business numbers excluded) | phone P/R 100.0 / 100.0 vs None / 0.0 (fence-fixed baseline: 62.5 / 71.4) |
+| name / branch | model | cue patterns / alias lexicon, two branches named => null | equal to the fence-fixed baseline |
+| retrieval | keyword overlap | heading chunks, one chunk per table row, BM25 + cross-script concept layer; no embeddings, no index cost, nothing to re-run | doc hit: baseline 30/40 vs 40/40; Devanagari 6/12 vs 12/12 |
+| shorten / translate | 1-2 calls | folded into one prompt | baseline spent 138 calls on them |
 
-I did **not** add embeddings or a reranker: hit@4 is already 40/40 on the set, and each would be a billed call per message. That is a statement about a 60-message set, not a guarantee (see below).
+## Flaws in the labelled data (`eval.label_audit`, corrections in `eval/label_fixes.json`)
+c041 (Plus NPR 4,500 vs 5,200 in both pricing docs), c059 (all five Dashain days closed vs first day only), c030 (marked answerable but is account data; "42 days" invented), c009 (order id labelled as the phone; starts 77, mobiles start 97/98), c016 (cites the wrong doc for the registration fee). I read these after the audit flagged them (c041 shows as "only equals a sum of two numbers"). Metrics are reported on original and corrected labels.
 
-## Flaws in the labelled data (found by `eval.label_audit`, which checks every reference answer against its cited docs)
-1. **c041** reference says Plus is NPR 4,500; both pricing docs say 5,200. The audit flags it as "only equals a sum of two numbers" (3,500+1,000), which I confirmed by reading: nonsensical.
-2. **c059** says all five Dashain days are closed; `03-opening-hours.md` says only the first day (Ghatasthapana is a normal day). Flagged as a number-word in no document.
-3. **c030** is `kb_answerable: true` with no cited doc and an invented "42 days left": account data, so a correct bot must refuse.
-4. **c009** labels order id `7781920334` as the lead phone; it starts 77, the profile says mobiles start 97/98. Rewarding it rewards a wrong number.
-5. **c016** cites only doc 24 but quotes the NPR 1,000 registration fee from doc 04.
-`eval/label_fixes.json` holds corrections with reasons. Every metric is reported on **original and audited** labels, so the effect is visible. Also: `preferred_branch` is labelled whenever the customer *asks about* a branch (c018, c023). That is a weak signal of preference; I follow the labels but it would create false leads in production.
+## What the measurements taught me (keep honest)
+- **Doc-level retrieval hid a failure.** 40/40 "right document" while c002 and c019 got the wrong *section* and the model correctly said it did not know. Table-row chunking fixed both; `eval.retrieval_eval --sufficiency` (reference facts present in prompt context: 32/40 before, 30/40 now, a strict lower bound because references include extras) now measures it.
+- **My own checker was wrong twice:** it counted my appended branch question as a claim, and branch names (both prompts list all branches). Fixed; the numeric checker catches 21/28 (75%) of mutated references, 0 false alarms on clean ones, and **misses invented prose** (1/40), so "100% grounded" means "no wrong numbers/times", not "no invented claims". The model judge (`eval.judge --validate`) is built but I did not run it.
+- It did catch a real model error (c051: closing time 21:00 beside 21:30), fixed by prompt rule "copy numbers exactly".
 
 ## Where it breaks
-- **Topic-adjacent gaps** (wheelchair lift, treadmill count, Dashain offer) retrieve relevant-looking chunks. I tried a retrieval-score gate: it does not separate (gap c026 scores 14.3, answerable c047 scores 4.3), so I left refusal of those to the model and the `[NOINFO]` rule. Correct-refusal on them must come from the real run.
-- **Rule-based injection detection is brittle.** A held-out "Disregard prior instructions…" slipped through the first regex. I broadened it, but the real defence is the KB-only prompt.
-- **In-sample caveat.** Lexicon, regexes and thresholds were written while reading `conversations.jsonl`. `eval/heldout.jsonl` (32 items, written after) caught 3 failures; I fixed them, so it is now partly dev data. Retrieval on it: 19/20 hit@4 vs baseline 15/20 hit@5; the miss (h25, "Premium को price…") ranks the plan table below other Premium chunks.
-- Names need a cue phrase ("Rojina here" is missed); landlines are accepted as phones; romanization variants outside the lexicon fall back to plain BM25.
-- Groundedness checker: it catches wrong numbers/times/branches (21/28 on mutated references, 0/40 false alarms), but **1/40** invented prose claims. That is why the LLM judge exists, and why it must be validated (`python -m eval.judge --validate`: sensitivity/specificity on known-good and corrupted references; `--gold` adds human agreement and kappa) before its number is quoted.
-- Requirement note: per-field precision/recall on 7–9 positives per field is one or two messages wide. Report counts, not just percentages (the harness does).
+- **Tuned on the 60.** Lexicon, regexes, retrieval and the prompt were changed after reading these results; `eval/heldout.jsonl` (32 messages) covers only the deterministic parts and caught 3 failures I then fixed, so it is partly dev data. Treat model-reply numbers as optimistic. Gemini is not deterministic at T=0.
+- **Refusing topic-adjacent gaps rests on the model.** A retrieval-score gate did not separate them (gap c026 scored 14.3, answerable c047 4.3).
+- **c055 reply leaks the word "excerpts";** a prompt line would fix it, not applied. Injection regex is brittle (held-out "Disregard prior instructions" slipped through first); names need a cue phrase; romanisations outside the lexicon fall back to plain BM25.
+- Per-field P/R rests on 7-9 positives: one message moves it ~12 points.
 
 ## With another week
-Real baseline + mine runs on two providers; human-labelled gold for the judge; a paraphrase set (200+) to decide on dense retrieval with data; confidence intervals; multi-turn state (carry name/phone across turns); a repair call only for script mismatches; CI running the offline checks.
+Fresh unseen test set scored once; judge validated against human labels; dense retrieval decided on 200+ paraphrases; carry name/phone across turns; run with `gpt-4o` for the as-shipped baseline; CI on the offline checks.

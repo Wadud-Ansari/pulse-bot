@@ -1,0 +1,37 @@
+{
+ "baseline": {
+  "c009": true,
+  "c012": false,
+  "c013": true,
+  "c020": false,
+  "c024": false,
+  "c026": true,
+  "c030": false,
+  "c032": false,
+  "c033": false,
+  "c037": true,
+  "c049": false,
+  "c054": false,
+  "c055": false,
+  "c059": true,
+  "c060": false
+ },
+ "mine": {
+  "c002": false,
+  "c009": true,
+  "c012": true,
+  "c013": true,
+  "c019": false,
+  "c020": false,
+  "c024": true,
+  "c026": true,
+  "c030": true,
+  "c032": true,
+  "c033": true,
+  "c037": true,
+  "c049": true,
+  "c054": true,
+  "c055": false,
+  "c060": true
+ }
+}

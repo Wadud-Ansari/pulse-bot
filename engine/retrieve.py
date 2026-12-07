@@ -18,6 +18,7 @@ CONCEPTS = {
  "sauna": "sauna सौना सउना",
  "parking": "parking पार्किङ पार्किंग gadi",
  "price": "price prices cost fee fees charge rate kati parcha parchha lagcha lagchha pay mulya शुल्क मूल्य कति पर्छ लाग्छ रु npr rs",
+ "year": "year years yearly annual annually 12 बार्षिक वार्षिक barsa",
  "monthly": "monthly masik मासिक month mahina महिना महिनाको",
  "membership": "membership member plan plans sadasyata सदस्यता योजना join भर्ना bhana",
  "premium": "premium प्रिमियम", "plus": "plus प्लस", "basic": "basic बेसिक",
@@ -84,22 +85,41 @@ class Chunk:
     n: int
 
 
+def _pieces(title: str, section: str):
+    """Split one section. Prose stays one chunk; a markdown table becomes one chunk per ROW, each repeating the
+    section heading and the table's header row, so 'Premium' matches the Premium row instead of a whole 7-row table."""
+    lines = section.strip().splitlines()
+    head = lines[0].lstrip("# ").strip()
+    prose, out, i = [], [], 0
+    while i < len(lines):
+        if lines[i].lstrip().startswith("|") and i + 1 < len(lines) and re.match(r"^\s*\|[\s:\-|]+\|\s*$", lines[i + 1]):
+            hdr, sep = lines[i], lines[i + 1]
+            j = i + 2
+            while j < len(lines) and lines[j].lstrip().startswith("|"):
+                out.append((head, f"# {title}\n## {head}\n{hdr}\n{sep}\n{lines[j]}"))
+                j += 1
+            i = j
+        else:
+            prose.append(lines[i]); i += 1
+    text = "\n".join(prose).strip()
+    if text and text != lines[0]:
+        out.insert(0, (head, text if text.startswith("# ") else f"# {title}\n{text}"))
+    return out
+
+
 def build_chunks(max_chars: int = 1400) -> list[Chunk]:
     chunks = []
     for p in sorted(KB_DIR.glob("*.md")):
         raw = p.read_text(encoding="utf-8")
         title = raw.splitlines()[0].lstrip("# ").strip()
-        parts = re.split(r"\n(?=## )", raw)
-        for part in parts:
-            body = part.strip()
-            if not body:
+        for part in re.split(r"\n(?=## )", raw):
+            if not part.strip():
                 continue
-            head = body.splitlines()[0].lstrip("# ").strip()
-            text = body if body.startswith("# ") else f"# {title}\n{body}"
-            for i in range(0, len(text), max_chars):
-                piece = text[i:i + max_chars]
-                tk = Counter(tokens(piece + " " + title))
-                chunks.append(Chunk(p.name, head, piece, tk, sum(tk.values())))
+            for head, text in _pieces(title, part):
+                for i in range(0, len(text), max_chars):
+                    piece = text[i:i + max_chars]
+                    tk = Counter(tokens(piece + " " + title))
+                    chunks.append(Chunk(p.name, head, piece, tk, sum(tk.values())))
     return chunks
 
 

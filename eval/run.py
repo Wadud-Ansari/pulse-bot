@@ -50,8 +50,8 @@ def main():
             "\n".join(json.dumps({"id": i, **o}, ensure_ascii=False) for i, o in outs.items()) + "\n", encoding="utf-8")
         res = {"system": name, "model": model, "mock": a.mock,
                "cost_latency": M.cost_latency_metrics(outs, prices),
-               "original_labels": M.evaluate(outs, prices, audited=False),
-               "audited_labels": M.evaluate(outs, prices, audited=True)}
+               "original_labels": M.evaluate(outs, prices, False, name),
+               "audited_labels": M.evaluate(outs, prices, True, name)}
         (ROOT / f"results/{name}{a.tag}_metrics.json").write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")
         summary[name] = res
     from eval.report import write_comparison
