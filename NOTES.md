@@ -12,7 +12,7 @@ Offline checks (no key): `eval.label_audit`, `eval.retrieval_eval [--sufficiency
 | tokens / message | 1709.0 | **658.4** (61% fewer) |
 | latency mean / p95 (s), rate-limit waits excluded | 5.119 / 7.729 | **1.07 / 1.699** |
 | lead precision / recall: phone | None / 0.0 as shipped; **62.5 / 71.4** fence stripped | 100.0 / 100.0 |
-| lead precision / recall: micro, all fields | None / 0.0 as shipped; **[[b_fix_micro]]** fence stripped | 100.0 / 100.0 |
+| lead precision / recall: micro, all fields | None / 0.0 as shipped; **89.7 / 92.9** fence stripped | 100.0 / 100.0 |
 | correct refusal where the KB cannot answer | 8/14 | 13/14 |
 | over-refusal on answerable questions | 1/40 | 0/40 |
 | reply script matches customer's | 44/60 | 60/60 |

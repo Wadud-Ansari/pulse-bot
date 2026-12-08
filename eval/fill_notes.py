@@ -24,9 +24,9 @@ v = {"model": M["model"], "b_calls": bc["calls_per_message"], "m_calls": mc["cal
      "mut": "21/28 (75%)"}
 if FX:
     fm = FX["metrics"]["audited"]
-    v.update(b_fix=f"{pr(fm['micro'])} (micro; phone {pr(fm['phone'])})", b_fix_phone=pr(fm["phone"]), fence_fail=FX["shipped_parse_failures"])
+    v.update(b_fix=f"{pr(fm['micro'])} (micro; phone {pr(fm['phone'])})", b_fix_phone=pr(fm["phone"]), b_fix_micro=pr(fm["micro"]), fence_fail=FX["shipped_parse_failures"])
 else:
-    v.update(b_fix="(run eval.baseline_leads_fenced)", b_fix_phone="n/a", fence_fail="?")
+    v.update(b_fix="(run eval.baseline_leads_fenced)", b_fix_phone="n/a", b_fix_micro="n/a", fence_fail="?")
 t = (ROOT / "NOTES.template.md").read_text(encoding="utf-8")
 for k, val in v.items(): t = t.replace(f"[[{k}]]", str(val))
 (ROOT / "NOTES.md").write_text(t, encoding="utf-8")
