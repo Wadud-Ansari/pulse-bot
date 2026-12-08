@@ -22,8 +22,8 @@
 | lead phone precision / recall | None / 0.0 | 100.0 / 87.5 |
 | lead preferred_branch precision / recall | None / 0.0 | 100.0 / 100.0 |
 | lead micro precision / recall | None / 0.0 | 100.0 / 96.6 |
-| correct refusal (KB cannot answer) | 4/13 | 11/13 |
-| over-refusal on answerable | 1/41 | 1/41 |
+| correct refusal (KB cannot answer) | 7/13 | 12/13 |
+| over-refusal on answerable | 2/41 | 1/41 |
 | refused when no question asked | 0/6 | 0/6 |
 | script match | 44/60 | 60/60 |
 | replies with all facts grounded % | 93.8 | 100.0 |
@@ -36,7 +36,7 @@
 | lead phone precision / recall | None / 0.0 | 100.0 / 100.0 |
 | lead preferred_branch precision / recall | None / 0.0 | 100.0 / 100.0 |
 | lead micro precision / recall | None / 0.0 | 100.0 / 100.0 |
-| correct refusal (KB cannot answer) | 4/14 | 12/14 |
+| correct refusal (KB cannot answer) | 8/14 | 13/14 |
 | over-refusal on answerable | 1/40 | 0/40 |
 | refused when no question asked | 0/6 | 0/6 |
 | script match | 44/60 | 60/60 |

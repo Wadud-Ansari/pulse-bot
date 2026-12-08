@@ -1,20 +1,20 @@
 {
  "baseline": {
   "c009": true,
-  "c012": false,
+  "c012": true,
   "c013": true,
   "c020": false,
   "c024": false,
   "c026": true,
-  "c030": false,
+  "c030": true,
   "c032": false,
   "c033": false,
   "c037": true,
-  "c049": false,
+  "c049": true,
   "c054": false,
   "c055": false,
   "c059": true,
-  "c060": false
+  "c060": true
  },
  "mine": {
   "c002": false,
@@ -31,7 +31,7 @@
   "c037": true,
   "c049": true,
   "c054": true,
-  "c055": false,
+  "c055": true,
   "c060": true
  }
 }

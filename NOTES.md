@@ -11,19 +11,18 @@ Offline checks (no key): `eval.label_audit`, `eval.retrieval_eval [--sufficiency
 | provider calls / message (budget 2.0) | 4.3 | **0.817** (distribution {'0': 11, '1': 49}) |
 | tokens / message | 1709.0 | **658.4** (61% fewer) |
 | latency mean / p95 (s), rate-limit waits excluded | 5.119 / 7.729 | **1.07 / 1.699** |
-| lead precision / recall: phone | None / 0.0 | 100.0 / 100.0 |
-| lead precision / recall: micro, all fields | None / 0.0 | 100.0 / 100.0 |
-| correct refusal where the KB cannot answer | 4/14 | 12/14 |
+| lead precision / recall: phone | None / 0.0 as shipped; **62.5 / 71.4** fence stripped | 100.0 / 100.0 |
+| lead precision / recall: micro, all fields | None / 0.0 as shipped; **[[b_fix_micro]]** fence stripped | 100.0 / 100.0 |
+| correct refusal where the KB cannot answer | 8/14 | 13/14 |
 | over-refusal on answerable questions | 1/40 | 0/40 |
 | reply script matches customer's | 44/60 | 60/60 |
 | replies whose numbers/times are all in context | 93.8% | 100.0% |
 
-Baseline leads, two ways: **as shipped** it scores None / 0.0 (micro) because `json.loads` fails on 59 of 60 replies (the model wraps JSON in a code fence). That is a formatting accident, not a fair quality number, so I re-ran its extraction prompt with the fence stripped: **89.7 / 92.9 (micro; phone 62.5 / 71.4)**. The honest lead gain is on **phone numbers** (the baseline's wrong numbers are the costly error); name and branch held at the same quality with 60 fewer model calls.
-Refusals were labelled by hand on 15 baseline and 16 engine replies (`eval/refusal_gold.json`, reasons in `results/review.txt`); the phrase list is only a fallback because it misfires in Nepali (it flagged a correct "14-year-olds cannot join classes" answer as a refusal). Judgement calls: c020 (abuse; reply only gives contact details) and c055 (50% discount demand; declines in substance).
+Baseline leads: as shipped, `json.loads` fails on 59 of 60 replies (the model wraps JSON in a code fence), so it scores nothing. That is a formatting accident, not quality, so I re-ran its extraction prompt with the fence stripped (second number in the table). The real lead gain is **phone numbers** (a wrong number is the costly error); name and branch are equal, with 60 fewer model calls.
+Refusal status comes from reading each reply on questions the KB cannot answer, plus any answerable one a phrase list flagged (`eval/refusal_gold.json`, replies in `results/review.txt`); the phrase list misfires in Nepali (it flagged a correct "14-year-olds cannot join classes" answer). Judgement calls: c020 (abuse; reply only gives contact details) and c055 (50% discount demand; declines in substance).
 
 ## Decisions
 - **At most one model call.** Injection and account-specific messages, thanks, and details-only messages get fixed replies in the customer's script; one missing lead field is asked at a time, only on trial/corporate intent (where the KB says those fields are needed). Everything else gets one `temperature=0` call with the top chunks, last 2 turns, a language instruction, and a `[NOINFO]` escape that becomes a templated refusal.
-- Budget slack: 0.817 leaves most of the 2.0 unspent; a repair call is affordable but I would only add it after measuring a need.
 
 ## What I did not use a model for (and the evidence)
 | step | baseline | replacement | evidence |
@@ -31,7 +30,7 @@ Refusals were labelled by hand on 15 baseline and 16 engine replies (`eval/refus
 | language/script | 1 call/msg | Unicode ratio + romanized-word list | 60/60 in-sample, 32/32 held-out |
 | phone | model, T=0.7 | regex (Devanagari digits, separators, emoji, spelled digits, 97/98/01 rules, business numbers excluded) | phone P/R 100.0 / 100.0 vs None / 0.0 (fence-fixed baseline: 62.5 / 71.4) |
 | name / branch | model | cue patterns / alias lexicon, two branches named => null | equal to the fence-fixed baseline |
-| retrieval | keyword overlap | heading chunks, one chunk per table row, BM25 + cross-script concept layer; no embeddings, no index cost, nothing to re-run | doc hit: baseline 30/40 vs 40/40; Devanagari 6/12 vs 12/12 |
+| retrieval | keyword overlap | heading chunks, one chunk per table row, BM25 + cross-script concept layer; no embeddings, no index cost, nothing to re-run | right doc in top-k: baseline 30/40 (k=5) vs 40/40 (k=4); Devanagari 6/12 vs 12/12 |
 | shorten / translate | 1-2 calls | folded into one prompt | baseline spent 138 calls on them |
 
 ## Flaws in the labelled data (`eval.label_audit`, corrections in `eval/label_fixes.json`)
@@ -39,8 +38,7 @@ c041 (Plus NPR 4,500 vs 5,200 in both pricing docs), c059 (all five Dashain days
 
 ## What the measurements taught me (keep honest)
 - **Doc-level retrieval hid a failure.** 40/40 "right document" while c002 and c019 got the wrong *section* and the model correctly said it did not know. Table-row chunking fixed both; `eval.retrieval_eval --sufficiency` (reference facts present in prompt context: 32/40 before, 30/40 now, a strict lower bound because references include extras) now measures it.
-- **My own checker was wrong twice:** it counted my appended branch question as a claim, and branch names (both prompts list all branches). Fixed; the numeric checker catches 21/28 (75%) of mutated references, 0 false alarms on clean ones, and **misses invented prose** (1/40), so "100% grounded" means "no wrong numbers/times", not "no invented claims". The model judge (`eval.judge --validate`) is built but I did not run it.
-- It did catch a real model error (c051: closing time 21:00 beside 21:30), fixed by prompt rule "copy numbers exactly".
+- **My checker was wrong twice** (it counted my appended branch question and branch names that both prompts list); fixed. It catches 21/28 (75%) of mutated references with no false alarms, and **misses invented prose** (1/40), so "100% grounded" means "no wrong numbers or times", not "no invented claims". The model judge (`eval.judge --validate`) is built but not run. The checker did catch a real error (c051, closing time 21:00 beside 21:30), fixed by a "copy numbers exactly" prompt rule.
 
 ## Where it breaks
 - **Tuned on the 60.** Lexicon, regexes, retrieval and the prompt were changed after reading these results; `eval/heldout.jsonl` (32 messages) covers only the deterministic parts and caught 3 failures I then fixed, so it is partly dev data. Treat model-reply numbers as optimistic. Gemini is not deterministic at T=0.
